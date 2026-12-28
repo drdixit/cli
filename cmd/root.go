@@ -23,12 +23,28 @@ It helps developers:
 - Run UI with hot reload and Core directly on the host
 - Handle fork-based contributions for external developers
 - Quick production environment setup with pinned images`,
-	Version: fmt.Sprintf("%s (commit: %s, built: %s)", version, commit, buildDate),
+	Version:           fmt.Sprintf("%s (commit: %s, built: %s)", version, commit, buildDate),
+	PersistentPreRunE: silenceUsageForValidCommand,
+}
+
+// silenceUsageForValidCommand keeps the usage text for commands that were typed
+// incorrectly. Cobra has checked the flags and arguments by now, but it checks
+// required flags only after this hook.
+func silenceUsageForValidCommand(cmd *cobra.Command, _ []string) error {
+	if err := cmd.ValidateRequiredFlags(); err != nil {
+		return err
+	}
+	cmd.SilenceUsage = true
+	return nil
 }
 
 func Execute() {
-	if err := rootCmd.Execute(); err != nil {
-		fmt.Fprintln(os.Stderr, err)
+	cmd, err := rootCmd.ExecuteC()
+	if err != nil {
+		// Cobra has already printed the error, unless the command silences it.
+		if cmd.SilenceErrors {
+			fmt.Fprintln(os.Stderr, err)
+		}
 		os.Exit(1)
 	}
 }

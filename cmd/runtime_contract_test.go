@@ -12,11 +12,16 @@ import (
 
 const (
 	mockDockerProcessEnv = "KUBEORCH_TEST_DOCKER_PROCESS"
+	cliProcessEnv        = "KUBEORCH_TEST_CLI_PROCESS"
 	testExecutablePerm   = 0750
 )
 
 func TestMain(m *testing.M) {
 	if os.Getenv(mockDockerProcessEnv) == "1" {
+		os.Exit(0)
+	}
+	if os.Getenv(cliProcessEnv) == "1" {
+		Execute()
 		os.Exit(0)
 	}
 	os.Exit(m.Run())
